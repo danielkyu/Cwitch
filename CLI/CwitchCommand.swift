@@ -20,7 +20,7 @@ struct CwitchCommand: AsyncParsableCommand {
             Cwitch's Console window.
             """,
         version: HostApp.version,
-        subcommands: [Load.self, Unload.self, Reset.self]
+        subcommands: [Load.self, Unload.self, Reset.self, Function.self]
     )
 }
 
@@ -57,18 +57,56 @@ extension CwitchCommand {
             try await perform(.reset)
         }
     }
+
+    struct Function: AsyncParsableCommand {
+        static let configuration = CommandConfiguration(
+            commandName: "fn",
+            abstract: "Run a function from ~/.cwitch/config.yaml.",
+            discussion: """
+                The function's command runs in zsh, in the current directory, with the \
+                remaining arguments available as $@ ($1, $2, …) and the active \
+                environment's vars set. Its output and exit status are cwitch's.
+                """
+        )
+
+        @Argument(help: "The name of the function to run.")
+        var name: String
+
+        @Argument(parsing: .captureForPassthrough, help: "Arguments passed to the function.")
+        var arguments: [String] = []
+
+        func run() async throws {
+            let response = try await request(.function(name: name))
+            guard case .function(let command, let variables) = response else {
+                try report(response)
+                return
+            }
+            for (variable, value) in variables {
+                setenv(variable, value, 1)
+            }
+            try runShellCommand(command, name: name, arguments: arguments)
+        }
+    }
 }
 
 /// Sends `command` to the app, prints the result, and exits with status 1 on failure.
 private func perform(_ command: CommandRequest.Command) async throws {
-    let response: CommandResponse
+    try report(await request(command))
+}
+
+/// Sends `command` to the app and returns its response. If the app can't be
+/// reached, prints why and exits with status 1.
+private func request(_ command: CommandRequest.Command) async throws -> CommandResponse {
     do {
-        response = try await send(CommandRequest(command: command))
+        return try await send(CommandRequest(command: command))
     } catch {
         printError("cwitch: \(error.localizedDescription)")
         throw ExitCode.failure
     }
+}
 
+/// Prints `response`, exiting with status 1 if it's a failure.
+private func report(_ response: CommandResponse) throws {
     switch response {
     case .success(let message):
         print(message)
@@ -80,7 +118,26 @@ private func perform(_ command: CommandRequest.Command) async throws {
             printError(details)
         }
         throw ExitCode.failure
+    case .function:
+        printError("cwitch: Cwitch sent an unexpected response.")
+        throw ExitCode.failure
     }
+}
+
+/// Replaces this process with `zsh -c <command> <name> <arguments…>`, so the
+/// command runs in the current directory and terminal, gets stdin, Control-C and
+/// cwitch's environment variables directly, and its exit status becomes cwitch's.
+///
+/// Inside the command, `$0` is `name` and `$@` is `arguments`.
+private func runShellCommand(_ command: String, name: String, arguments: [String]) throws -> Never {
+    let argv = ["zsh", "-c", command, name] + arguments
+    var cArguments: [UnsafeMutablePointer<CChar>?] = argv.map { strdup($0) } + [nil]
+    execv("/bin/zsh", &cArguments)
+
+    // `execv` only returns if it failed.
+    let reason = String(cString: strerror(errno))
+    printError("cwitch: Couldn't run the function “\(name)”: \(reason)")
+    throw ExitCode.failure
 }
 
 /// Sends `request`, opening Cwitch first if it isn't running.

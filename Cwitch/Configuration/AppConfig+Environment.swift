@@ -12,6 +12,9 @@ extension AppConfig {
     nonisolated struct Environment: Equatable, Identifiable, Sendable {
         /// The environment's name: its key in the `environments` mapping.
         var name: String
+        /// Environment variables given to this environment's hooks, processes and
+        /// functions while it's active.
+        var vars: [String: String]
         /// How the on-screen overlay looks while this environment is active.
         var overlay: Overlay
         /// Long-running commands kept running while this environment is active.
@@ -27,6 +30,8 @@ extension AppConfig {
 extension AppConfig.Environment {
     /// The body of an environment entry as written in YAML; its name comes from the key.
     nonisolated struct Definition: Decodable, Sendable {
+        /// Empty if `vars` is omitted.
+        var vars: [String: String]
         var overlay: Overlay
         /// Empty if `processes` is omitted.
         var processes: [ProcessDescriptor]
@@ -35,9 +40,20 @@ extension AppConfig.Environment {
 
         init(from decoder: any Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
+            // Every YAML scalar decodes as its text, so `PORT: 4306` gives "4306".
+            vars = try container.decodeIfPresent([String: String].self, forKey: .vars) ?? [:]
             overlay = try container.decode(Overlay.self, forKey: .overlay)
             processes = try container.decodeIfPresent([ProcessDescriptor].self, forKey: .processes) ?? []
             hooks = try container.decodeIfPresent(Hooks.self, forKey: .hooks) ?? Hooks()
+
+            // Names must be usable in a shell: letters, digits and underscores, not starting with a digit.
+            for name in vars.keys.sorted() where name.wholeMatch(of: /[A-Za-z_][A-Za-z0-9_]*/) == nil {
+                throw DecodingError.dataCorruptedError(
+                    forKey: .vars,
+                    in: container,
+                    debugDescription: "“\(name)” isn't a valid environment variable name. Use letters, digits and underscores, not starting with a digit."
+                )
+            }
 
             var names = Set<String>()
             for process in processes where !names.insert(process.name).inserted {
@@ -50,7 +66,7 @@ extension AppConfig.Environment {
         }
 
         private nonisolated enum CodingKeys: String, CodingKey {
-            case hooks, overlay, processes
+            case hooks, overlay, processes, vars
         }
     }
 
@@ -58,6 +74,7 @@ extension AppConfig.Environment {
     nonisolated init(name: String, definition: Definition) {
         self.init(
             name: name,
+            vars: definition.vars,
             overlay: definition.overlay,
             processes: definition.processes,
             hooks: definition.hooks

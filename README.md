@@ -30,7 +30,7 @@ adding a file to a folder adds it to the app.
 | Folder | Contents |
 | --- | --- |
 | `App/` | Entry point (`CwitchApp`), the menu bar menu, Launch on Startup, and error alerts. |
-| `Configuration/` | The `AppConfig` model decoded from `~/.cwitch/config.yaml`, and loading/creating that file. |
+| `Configuration/` | The `AppConfig` model (environments and functions) decoded from `~/.cwitch/config.yaml`, and loading/creating that file. |
 | `Environments/` | `EnvironmentSwitcher`: the active environment and the load/unload sequence. |
 | `Execution/` | Running hook scripts (`HookRunner`) and long-running processes (`ProcessSupervisor`, recorded by `ProcessLedger`), plus shared process helpers (`ProcessIO`). |
 | `Console/` | The Console window and the transcript it shows. |
@@ -56,6 +56,8 @@ On launch, Cwitch reads `~/.cwitch/config.yaml`. If it doesn't exist, the file
 ```yaml
 environments:
   prod:
+    vars:
+      ENV: prod
     overlay:
       enabled: true
       text:
@@ -74,6 +76,7 @@ environments:
 
 | Key | Meaning |
 | --- | --- |
+| `vars` | *Optional.* Environment variables for this environment's hooks, processes and functions. |
 | `overlay.enabled` | Whether the overlay is shown. |
 | `overlay.text` | *Optional.* How the name looks; each key below is optional too. |
 | `overlay.text.blink` | Seconds the name stays shown, then hidden, while blinking. `0` (default) turns blinking off. |
@@ -86,6 +89,28 @@ environments:
 | `processes` | *Optional.* Commands kept running while the environment is active. |
 | `processes[].name` | A name unique within the environment; labels the process's output in the Console. |
 | `processes[].command` | The command to run, in zsh syntax. |
+
+### Functions
+
+The optional top-level `functions` mapping defines named commands you run with
+`cwitch fn`:
+
+```yaml
+functions:
+  print:
+    command: echo $PWD $@
+```
+
+```sh
+~ $ cwitch fn print hello world
+/Users/daniel hello world
+```
+
+The command runs in zsh in your terminal's current directory and environment.
+Arguments after the function's name are available as `$@` (`$1`, `$2`, …),
+`$0` is the function's name, and the active environment's `vars` are set; the function's output, input and exit status are
+cwitch's own. Functions are read from `config.yaml` each time, so edits take
+effect without a Reset.
 
 YAML is parsed with [Yams](https://github.com/jpsim/Yams), added via Swift
 Package Manager.
@@ -105,6 +130,12 @@ Choosing an environment from the menu switches to it:
 2. **Loading the chosen environment.** Its `load` hooks run in order, then
    its processes start in the order listed. If anything fails, no environment
    is left active.
+
+An environment's `vars` are set for everything Cwitch runs for it: its load and
+unload hooks, its processes, and `cwitch fn` functions while it's active. So
+they're in effect from before its first load hook until after its last unload
+hook. They don't change the environment of shells that are already open, since
+macOS doesn't allow one process to change another's.
 
 Signals go to each process's whole process group, so anything a command
 spawned is stopped too. Processes are also stopped when Cwitch quits, including
@@ -136,11 +167,12 @@ The `cwitch` tool controls the running app:
 cwitch load prod     # unload the active environment, then load "prod"
 cwitch unload        # unload the active environment
 cwitch reset         # unload the active environment, then reload config.yaml
+cwitch fn print hi   # run the "print" function with the argument "hi"
 cwitch --help
 cwitch --version
 ```
 
-It does exactly what the menu does, waits until the switch has finished, and
+`load`, `unload` and `reset` do exactly what the menu does: they wait until the switch has finished, and
 exits with status 1 (printing the reason and any hook output) if it fails.
 If Cwitch isn't running, it opens it in the background first. Hook and
 process output appears in the Console window as usual.

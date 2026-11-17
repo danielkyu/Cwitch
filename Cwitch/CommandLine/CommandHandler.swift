@@ -13,9 +13,12 @@ import Foundation
 /// Failures are reported back to the tool rather than shown as alerts.
 final class CommandHandler {
     private let switcher: EnvironmentSwitcher
+    /// Reads the configuration file from disk, for looking up functions.
+    private let loadConfiguration: () throws -> AppConfig
 
-    init(switcher: EnvironmentSwitcher) {
+    init(switcher: EnvironmentSwitcher, loadConfiguration: @escaping () throws -> AppConfig) {
         self.switcher = switcher
+        self.loadConfiguration = loadConfiguration
     }
 
     /// The reply to a request from a `cwitch` built for a different protocol version.
@@ -29,6 +32,21 @@ final class CommandHandler {
         guard request.protocolVersion == CwitchIPC.protocolVersion else {
             return Self.incompatibleVersionResponse
         }
+
+        switch request.command {
+        case .load(let name):
+            return await whenNotSwitching { await load(name) }
+        case .unload:
+            return await whenNotSwitching { await unload() }
+        case .reset:
+            return await whenNotSwitching { await reset() }
+        case .function(let name):
+            return function(named: name)
+        }
+    }
+
+    /// Runs `action`, unless a switch is already in progress.
+    private func whenNotSwitching(_ action: () async -> CommandResponse) async -> CommandResponse {
         guard !switcher.isSwitching else {
             return .failure(
                 title: String(localized: "Cwitch is busy"),
@@ -36,15 +54,7 @@ final class CommandHandler {
                 details: nil
             )
         }
-
-        switch request.command {
-        case .load(let name):
-            return await load(name)
-        case .unload:
-            return await unload()
-        case .reset:
-            return await reset()
-        }
+        return await action()
     }
 
     private func load(_ name: String) async -> CommandResponse {
@@ -95,6 +105,34 @@ final class CommandHandler {
             return .success(message: reloaded)
         }
         return .success(message: String(localized: "Unloaded “\(previouslyActive)”.") + "\n" + reloaded)
+    }
+
+    /// Looks up a function in a fresh read of the configuration file, so edits to
+    /// functions take effect without a Reset. The active environment's `vars` come
+    /// from the loaded configuration, matching the hooks and processes that ran.
+    private func function(named name: String) -> CommandResponse {
+        let configuration: AppConfig
+        do {
+            configuration = try loadConfiguration()
+        } catch {
+            return .failure(
+                title: String(localized: "Couldn't load the configuration"),
+                message: String(localized: "“\(AppConfigFile.defaultURL.path(percentEncoded: false))” couldn't be loaded."),
+                details: AppConfigFile.describe(error)
+            )
+        }
+
+        guard let function = configuration.functions.first(where: { $0.name == name }) else {
+            let names = configuration.functions.map(\.name).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+            return .failure(
+                title: String(localized: "There's no function named “\(name)”"),
+                message: names.isEmpty
+                    ? String(localized: "No functions are configured in ~/.cwitch/config.yaml.")
+                    : String(localized: "Available functions: \(names.joined(separator: ", "))."),
+                details: nil
+            )
+        }
+        return .function(command: function.command, variables: switcher.activeEnvironment?.vars ?? [:])
     }
 
     private var availableEnvironmentsDescription: String {

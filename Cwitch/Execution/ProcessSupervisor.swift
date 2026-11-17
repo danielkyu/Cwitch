@@ -101,15 +101,17 @@ final class ProcessSupervisor {
 
     /// Starts each process in order.
     ///
+    /// - Parameter variables: Environment variables to give each process.
     /// - Throws: A ``Failure`` if a process can't be started. Any processes already
     ///   started by this call are stopped first.
     func start(
         _ descriptors: [AppConfig.Environment.ProcessDescriptor],
+        variables: [String: String],
         for environment: String
     ) async throws(Failure) {
         for descriptor in descriptors {
             do throws(Failure) {
-                try launch(descriptor, for: environment)
+                try launch(descriptor, variables: variables, for: environment)
             } catch {
                 await stopAll()
                 throw error
@@ -156,9 +158,13 @@ final class ProcessSupervisor {
 
     // MARK: - Starting
 
-    private func launch(_ descriptor: AppConfig.Environment.ProcessDescriptor, for environment: String) throws(Failure) {
+    private func launch(
+        _ descriptor: AppConfig.Environment.ProcessDescriptor,
+        variables: [String: String],
+        for environment: String
+    ) throws(Failure) {
         let name = descriptor.name
-        let process = ProcessIO.loginShellProcess(arguments: ["-c", descriptor.command])
+        let process = ProcessIO.loginShellProcess(arguments: ["-c", descriptor.command], variables: variables)
         process.standardInput = FileHandle.nullDevice
 
         let outputPipe = Pipe()

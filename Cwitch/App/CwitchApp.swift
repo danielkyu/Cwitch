@@ -37,14 +37,15 @@ struct CwitchApp: App {
             AppAlert.present(title: exit.title, message: exit.message, details: exit.failure.output)
         }
 
+        // Always read from disk, so Reset (and function lookups) pick up edits to the file.
+        let loadConfiguration = { try AppConfigFile.loadOrCreate() }
         let switcher = EnvironmentSwitcher(
-            // Always read from disk, so Reset picks up edits to the file.
-            loadConfiguration: { try AppConfigFile.loadOrCreate() },
+            loadConfiguration: loadConfiguration,
             hooks: hookRunner,
             processes: processes,
             overlay: OverlayController()
         )
-        let commandServer = CommandServer(handler: CommandHandler(switcher: switcher))
+        let commandServer = CommandServer(handler: CommandHandler(switcher: switcher, loadConfiguration: loadConfiguration))
         commandServer.start()
 
         _console = State(initialValue: console)

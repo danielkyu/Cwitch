@@ -19,11 +19,16 @@ nonisolated enum ProcessIO {
     /// installed with Homebrew; apps launched from Finder otherwise get a minimal `PATH`.
     /// Foundation starts each child in its own process group, which lets
     /// ``signal(_:to:)`` reach anything the command spawns.
-    static func loginShellProcess(arguments: [String]) -> Process {
+    ///
+    /// - Parameter variables: Environment variables to add to (or override in) Cwitch's own.
+    static func loginShellProcess(arguments: [String], variables: [String: String] = [:]) -> Process {
         let process = Process()
         process.executableURL = URL(filePath: "/bin/zsh")
         process.arguments = ["-l"] + arguments
         process.currentDirectoryURL = FileManager.default.homeDirectoryForCurrentUser
+        if !variables.isEmpty {
+            process.environment = ProcessInfo.processInfo.environment.merging(variables) { _, new in new }
+        }
         return process
     }
 

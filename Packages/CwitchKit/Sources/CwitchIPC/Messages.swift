@@ -15,7 +15,7 @@ public enum CwitchIPC {
     ///
     /// Adding a new command isn't incompatible: an older app that receives it
     /// can't decode the request, and already replies that the versions don't match.
-    public static let protocolVersion = 1
+    public static let protocolVersion = 2
 
     /// The Unix domain socket the app listens on: `~/.cwitch/cwitch.sock`.
     public static var socketPath: String {
@@ -34,6 +34,9 @@ public struct CommandRequest: Codable, Equatable, Sendable {
         case unload
         /// Unload the active environment, then reload the configuration file from disk.
         case reset
+        /// Look up the named function in the configuration file. The tool runs it
+        /// itself, so it runs in the user's terminal and current directory.
+        case function(name: String)
     }
 
     /// The ``CwitchIPC/protocolVersion`` the sender was built with.
@@ -50,6 +53,9 @@ public struct CommandRequest: Codable, Equatable, Sendable {
 public enum CommandResponse: Codable, Equatable, Sendable {
     /// The command succeeded.
     case success(message: String)
+    /// The function requested with ``CommandRequest/Command/function(name:)``: its
+    /// command, and the active environment's variables to run it with.
+    case function(command: String, variables: [String: String])
     /// The command failed. `details` holds supporting output, such as what a failed script printed.
     case failure(title: String, message: String, details: String?)
 }

@@ -77,6 +77,11 @@ final class EnvironmentSwitcher {
         }
     }
 
+    /// The active environment, or `nil` if none is active.
+    var activeEnvironment: AppConfig.Environment? {
+        environment(withID: activeEnvironmentID)
+    }
+
     /// Whether a switch or reload is in progress. New requests are ignored meanwhile.
     private(set) var isSwitching = false
 
@@ -152,6 +157,10 @@ final class EnvironmentSwitcher {
     /// 3. The new environment's load hooks run in order, then its processes
     ///    start in order. If anything fails, no environment is left active.
     ///
+    /// Each environment's `vars` are given to its hooks (both load and unload) and
+    /// processes, so they're in effect from before its first load hook until after
+    /// its last unload hook.
+    ///
     /// Does nothing if `id` is already active or another switch is in progress.
     func switchTo(_ id: AppConfig.Environment.ID?) async throws(Failure) {
         guard !isSwitching, id != activeEnvironmentID else { return }
@@ -161,7 +170,7 @@ final class EnvironmentSwitcher {
         if let outgoing = environment(withID: activeEnvironmentID) {
             await processes.stopAll()
             do throws(HookRunner.Failure) {
-                try await hooks.runAll(outgoing.hooks.unload)
+                try await hooks.runAll(outgoing.hooks.unload, variables: outgoing.vars)
             } catch {
                 throw .unloadFailed(environment: outgoing.name, failure: error)
             }
@@ -170,12 +179,12 @@ final class EnvironmentSwitcher {
 
         if let incoming = environment(withID: id) {
             do throws(HookRunner.Failure) {
-                try await hooks.runAll(incoming.hooks.load)
+                try await hooks.runAll(incoming.hooks.load, variables: incoming.vars)
             } catch {
                 throw .loadFailed(environment: incoming.name, failure: error)
             }
             do throws(ProcessSupervisor.Failure) {
-                try await processes.start(incoming.processes, for: incoming.name)
+                try await processes.start(incoming.processes, variables: incoming.vars, for: incoming.name)
             } catch {
                 throw .processFailed(environment: incoming.name, failure: error)
             }

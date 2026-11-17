@@ -37,21 +37,24 @@ final class HookRunner {
     }
 
     /// Runs each script in `paths` in order, stopping at the first failure.
-    func runAll(_ paths: [String]) async throws(Failure) {
+    ///
+    /// - Parameter variables: Environment variables to give each script.
+    func runAll(_ paths: [String], variables: [String: String]) async throws(Failure) {
         for path in paths {
-            try await run(path)
+            try await run(path, variables: variables)
         }
     }
 
     /// Runs the script at `path` (which may begin with `~`) and waits for it to finish.
     ///
+    /// - Parameter variables: Environment variables to give the script.
     /// - Throws: A ``Failure`` if the script can't be started or doesn't exit with status 0.
-    func run(_ path: String) async throws(Failure) {
+    func run(_ path: String, variables: [String: String]) async throws(Failure) {
         let expandedPath = (path as NSString).expandingTildeInPath
 
         // `exec "$0"` replaces the shell with the script. Passing the path as `$0`
         // (rather than splicing it into the command) avoids any quoting problems.
-        let process = ProcessIO.loginShellProcess(arguments: ["-c", #"exec "$0""#, expandedPath])
+        let process = ProcessIO.loginShellProcess(arguments: ["-c", #"exec "$0""#, expandedPath], variables: variables)
 
         // A single pipe for both output streams keeps them interleaved as printed.
         let outputPipe = Pipe()

@@ -25,6 +25,9 @@ import Yams
 ///         - ~/.cwitch/hooks/prod/load.sh
 ///       unload:
 ///         - ~/.cwitch/hooks/prod/unload.sh
+/// functions:
+///   print:
+///     command: echo $PWD $@
 /// ```
 ///
 /// Model types are `nonisolated` so they can be created and passed around on
@@ -32,6 +35,8 @@ import Yams
 nonisolated struct AppConfig: Decodable, Equatable, Sendable {
     /// The environments defined in the file, in the order they appear.
     var environments: [Environment]
+    /// The functions defined in the file, in the order they appear.
+    var functions: [Function]
 
     /// Parses a configuration from YAML text.
     init(yaml: String) throws {
@@ -40,25 +45,33 @@ nonisolated struct AppConfig: Decodable, Equatable, Sendable {
 
     init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
+        environments = try Self.decodeNamedEntries(Environment.Definition.self, forKey: .environments, in: container)
+            .map { Environment(name: $0.name, definition: $0.definition) }
+        functions = try Self.decodeNamedEntries(Function.Definition.self, forKey: .functions, in: container)
+            .map { Function(name: $0.name, definition: $0.definition) }
+    }
 
-        // A bare `environments:` key with no entries decodes as null; treat it as empty.
-        guard container.contains(.environments), try !container.decodeNil(forKey: .environments) else {
-            environments = []
-            return
-        }
+    /// Decodes a mapping of user-chosen names to definitions, such as `environments`.
+    ///
+    /// Entries are decoded key by key (rather than as a `Dictionary`) so the order
+    /// from the file is preserved; Yams reports `allKeys` in document order. A
+    /// missing key, or one with no entries (which YAML reads as null), gives no entries.
+    private static func decodeNamedEntries<Definition: Decodable>(
+        _ type: Definition.Type,
+        forKey key: CodingKeys,
+        in container: KeyedDecodingContainer<CodingKeys>
+    ) throws -> [(name: String, definition: Definition)] {
+        guard container.contains(key), try !container.decodeNil(forKey: key) else { return [] }
 
-        // `environments` is a mapping of name -> definition. It's decoded key by key
-        // (rather than as a Dictionary) so the order from the file is preserved;
-        // Yams reports `allKeys` in document order.
-        let entries = try container.nestedContainer(keyedBy: AnyCodingKey.self, forKey: .environments)
-        environments = try entries.allKeys.map { key in
-            let definition = try entries.decode(Environment.Definition.self, forKey: key)
-            return Environment(name: key.stringValue, definition: definition)
+        let entries = try container.nestedContainer(keyedBy: AnyCodingKey.self, forKey: key)
+        return try entries.allKeys.map { entryKey in
+            let definition = try entries.decode(type, forKey: entryKey)
+            return (name: entryKey.stringValue, definition: definition)
         }
     }
 
     private nonisolated enum CodingKeys: String, CodingKey {
-        case environments
+        case environments, functions
     }
 }
 
