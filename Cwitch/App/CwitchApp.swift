@@ -55,7 +55,9 @@ struct CwitchApp: App {
     }
 
     var body: some Scene {
-        MenuBarExtra("Cwitch", systemImage: "switch.2") {
+        // `MenuBarIcon` is a template image (the app icon's chevrons in one color),
+        // so macOS tints it to match the menu bar.
+        MenuBarExtra("Cwitch", image: "MenuBarIcon") {
             MenuBarMenu(switcher: switcher, launchAtLogin: launchAtLogin)
         }
 

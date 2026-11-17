@@ -1,12 +1,12 @@
 # Cwitch
 
 A lightweight macOS menu bar app. It runs in the background with no Dock icon
-or window; click the switch icon in the menu bar to access its menu.
+or window; click the Cwitch icon (two interlocking chevrons) in the menu bar to access its menu.
 
 ## Requirements
 
-- macOS 26 or later
-- Xcode 26 or later
+- macOS 15 (Sequoia) or later to run
+- Xcode 26 or later to build
 
 ## Building
 
@@ -36,13 +36,16 @@ adding a file to a folder adds it to the app.
 | `Console/` | The Console window and the transcript it shows. |
 | `CommandLine/` | The server that carries out commands from the `cwitch` tool, and installing that tool. |
 | `Overlay/` | The on-screen environment name overlay. |
-| `Resources/` | Asset catalog (app icon, accent color) and String Catalog. |
+| `Resources/` | Asset catalog (app icon, accent color), String Catalog, and `Credits.rtf` (third-party notices shown in About Cwitch). |
 
 Outside the app's folder:
 
 | Path | Contents |
 | --- | --- |
 | `CLI/` | The `cwitch` command-line tool (the `CwitchCLI` target). |
+| `Design/AppIcon.svg` | Source artwork for the app icon. Export it with `rsvg-convert -w <px> -h <px>` to regenerate the PNGs in `AppIcon.appiconset`. |
+| `Design/MenuBarIcon.svg` | Source artwork for the menu bar icon, a single-color template. Export it with `rsvg-convert -f pdf` to regenerate `MenuBarIcon.imageset/MenuBarIcon.pdf`. |
+| `THIRD_PARTY_NOTICES.md` | Licenses of bundled open-source software. Keep it and `Credits.rtf` in sync when dependencies change. |
 | `Packages/CwitchKit/` | Swift package with `CwitchIPC`: the messages and socket code shared by the app and `cwitch`. |
 
 The version number (`MARKETING_VERSION`) is set once at the project level and
@@ -61,7 +64,7 @@ environments:
     overlay:
       enabled: true
       text:
-        color: "FF1700"
+        color: "#FF1700"
         size: 128
         transparency: 0.3
     processes:

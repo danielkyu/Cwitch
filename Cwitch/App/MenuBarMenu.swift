@@ -86,6 +86,13 @@ struct MenuBarMenu: View {
             installCommandLineTool()
         }
 
+        // The standard About window shows the version and Resources/Credits.rtf,
+        // which holds the notices for bundled open-source software.
+        Button("About Cwitch") {
+            NSApplication.shared.activate()
+            NSApplication.shared.orderFrontStandardAboutPanel(nil)
+        }
+
         Button("Quit") {
             NSApplication.shared.terminate(nil)
         }
