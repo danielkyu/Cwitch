@@ -6,14 +6,52 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		65DD67E030A23A0000491661 /* Yams in Frameworks */ = {isa = PBXBuildFile; productRef = 65DD67E230A23A0000491661 /* Yams */; };
+		65DD67E330A23A0000491661 /* CwitchIPC in Frameworks */ = {isa = PBXBuildFile; productRef = 65DD67E530A23A0000491661 /* CwitchIPC */; };
+		65DD67FA30A23B0000491661 /* ArgumentParser in Frameworks */ = {isa = PBXBuildFile; productRef = 65DD67F930A23B0000491661 /* ArgumentParser */; };
+		65DD67FC30A23B0000491661 /* CwitchIPC in Frameworks */ = {isa = PBXBuildFile; productRef = 65DD67FB30A23B0000491661 /* CwitchIPC */; };
+		65DD67FE30A23B0000491661 /* cwitch in Embed Command Line Tool */ = {isa = PBXBuildFile; fileRef = 65DD67F030A23B0000491661 /* cwitch */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		65DD67FF30A23B0000491661 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 65DD67C330A239D700491661 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 65DD67F230A23B0000491661;
+			remoteInfo = CwitchCLI;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		65DD67FD30A23B0000491661 /* Embed Command Line Tool */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = Contents/Helpers;
+			dstSubfolderSpec = 1;
+			files = (
+				65DD67FE30A23B0000491661 /* cwitch in Embed Command Line Tool */,
+			);
+			name = "Embed Command Line Tool";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		65DD67CB30A239D700491661 /* Cwitch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Cwitch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		65DD67F030A23B0000491661 /* cwitch */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = cwitch; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		65DD67CD30A239D700491661 /* Cwitch */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = Cwitch;
+			sourceTree = "<group>";
+		};
+		65DD67F130A23B0000491661 /* CLI */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = CLI;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -23,6 +61,17 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				65DD67E030A23A0000491661 /* Yams in Frameworks */,
+				65DD67E330A23A0000491661 /* CwitchIPC in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		65DD67F430A23B0000491661 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				65DD67FC30A23B0000491661 /* CwitchIPC in Frameworks */,
+				65DD67FA30A23B0000491661 /* ArgumentParser in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -33,6 +82,7 @@
 			isa = PBXGroup;
 			children = (
 				65DD67CD30A239D700491661 /* Cwitch */,
+				65DD67F130A23B0000491661 /* CLI */,
 				65DD67CC30A239D700491661 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -41,6 +91,7 @@
 			isa = PBXGroup;
 			children = (
 				65DD67CB30A239D700491661 /* Cwitch.app */,
+				65DD67F030A23B0000491661 /* cwitch */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -55,20 +106,47 @@
 				65DD67C730A239D700491661 /* Sources */,
 				65DD67C830A239D700491661 /* Frameworks */,
 				65DD67C930A239D700491661 /* Resources */,
+				65DD67FD30A23B0000491661 /* Embed Command Line Tool */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				65DD680030A23B0000491661 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				65DD67CD30A239D700491661 /* Cwitch */,
 			);
 			name = Cwitch;
 			packageProductDependencies = (
+				65DD67E230A23A0000491661 /* Yams */,
+				65DD67E530A23A0000491661 /* CwitchIPC */,
 			);
 			productName = Cwitch;
 			productReference = 65DD67CB30A239D700491661 /* Cwitch.app */;
 			productType = "com.apple.product-type.application";
+		};
+		65DD67F230A23B0000491661 /* CwitchCLI */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 65DD67F530A23B0000491661 /* Build configuration list for PBXNativeTarget "CwitchCLI" */;
+			buildPhases = (
+				65DD67F330A23B0000491661 /* Sources */,
+				65DD67F430A23B0000491661 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				65DD67F130A23B0000491661 /* CLI */,
+			);
+			name = CwitchCLI;
+			packageProductDependencies = (
+				65DD67FB30A23B0000491661 /* CwitchIPC */,
+				65DD67F930A23B0000491661 /* ArgumentParser */,
+			);
+			productName = cwitch;
+			productReference = 65DD67F030A23B0000491661 /* cwitch */;
+			productType = "com.apple.product-type.tool";
 		};
 /* End PBXNativeTarget section */
 
@@ -83,6 +161,9 @@
 					65DD67CA30A239D700491661 = {
 						CreatedOnToolsVersion = 26.0;
 					};
+					65DD67F230A23B0000491661 = {
+						CreatedOnToolsVersion = 26.0;
+					};
 				};
 			};
 			buildConfigurationList = 65DD67C630A239D700491661 /* Build configuration list for PBXProject "Cwitch" */;
@@ -94,12 +175,18 @@
 			);
 			mainGroup = 65DD67C230A239D700491661;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				65DD67E130A23A0000491661 /* XCRemoteSwiftPackageReference "Yams" */,
+				65DD67E430A23A0000491661 /* XCLocalSwiftPackageReference "Packages/CwitchKit" */,
+				65DD67F830A23B0000491661 /* XCRemoteSwiftPackageReference "swift-argument-parser" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 65DD67CC30A239D700491661 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
 				65DD67CA30A239D700491661 /* Cwitch */,
+				65DD67F230A23B0000491661 /* CwitchCLI */,
 			);
 		};
 /* End PBXProject section */
@@ -122,7 +209,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		65DD67F330A23B0000491661 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		65DD680030A23B0000491661 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 65DD67F230A23B0000491661 /* CwitchCLI */;
+			targetProxy = 65DD67FF30A23B0000491661 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		65DD67D430A239D900491661 /* Debug */ = {
@@ -159,6 +261,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -179,6 +282,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -222,6 +326,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -236,6 +341,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = macosx;
@@ -250,18 +356,18 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
-				ENABLE_APP_SANDBOX = YES;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
-				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Daniel. All rights reserved.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.danielkyu.app..Cwitch;
+				PRODUCT_BUNDLE_IDENTIFIER = com.danielkyu.app.Cwitch;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -269,7 +375,7 @@
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 			};
 			name = Debug;
 		};
@@ -280,18 +386,18 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
-				ENABLE_APP_SANDBOX = YES;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
-				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Daniel. All rights reserved.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.danielkyu.app..Cwitch;
+				PRODUCT_BUNDLE_IDENTIFIER = com.danielkyu.app.Cwitch;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -299,7 +405,43 @@
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		65DD67F630A23B0000491661 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Daniel. All rights reserved.";
+				PRODUCT_BUNDLE_IDENTIFIER = com.danielkyu.app.Cwitch.cli;
+				PRODUCT_MODULE_NAME = CwitchCLI;
+				PRODUCT_NAME = cwitch;
+				SKIP_INSTALL = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		65DD67F730A23B0000491661 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Daniel. All rights reserved.";
+				PRODUCT_BUNDLE_IDENTIFIER = com.danielkyu.app.Cwitch.cli;
+				PRODUCT_MODULE_NAME = CwitchCLI;
+				PRODUCT_NAME = cwitch;
+				SKIP_INSTALL = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
 			};
 			name = Release;
 		};
@@ -324,7 +466,65 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		65DD67F530A23B0000491661 /* Build configuration list for PBXNativeTarget "CwitchCLI" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				65DD67F630A23B0000491661 /* Debug */,
+				65DD67F730A23B0000491661 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		65DD67E430A23A0000491661 /* XCLocalSwiftPackageReference "Packages/CwitchKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/CwitchKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		65DD67E130A23A0000491661 /* XCRemoteSwiftPackageReference "Yams" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/jpsim/Yams.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 6.0.0;
+			};
+		};
+		65DD67F830A23B0000491661 /* XCRemoteSwiftPackageReference "swift-argument-parser" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/apple/swift-argument-parser.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.7.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		65DD67E230A23A0000491661 /* Yams */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 65DD67E130A23A0000491661 /* XCRemoteSwiftPackageReference "Yams" */;
+			productName = Yams;
+		};
+		65DD67E530A23A0000491661 /* CwitchIPC */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 65DD67E430A23A0000491661 /* XCLocalSwiftPackageReference "Packages/CwitchKit" */;
+			productName = CwitchIPC;
+		};
+		65DD67F930A23B0000491661 /* ArgumentParser */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 65DD67F830A23B0000491661 /* XCRemoteSwiftPackageReference "swift-argument-parser" */;
+			productName = ArgumentParser;
+		};
+		65DD67FB30A23B0000491661 /* CwitchIPC */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 65DD67E430A23A0000491661 /* XCLocalSwiftPackageReference "Packages/CwitchKit" */;
+			productName = CwitchIPC;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 65DD67C330A239D700491661 /* Project object */;
 }
