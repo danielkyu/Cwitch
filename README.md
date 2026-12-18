@@ -106,7 +106,7 @@ functions:
 
 ```sh
 ~ $ cwitch fn print hello world
-/Users/daniel hello world
+~ hello world
 ```
 
 The command runs in zsh in your terminal's current directory and environment.
