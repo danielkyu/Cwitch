@@ -3,6 +3,17 @@
 A lightweight macOS menu bar app. It runs in the background with no Dock icon
 or window; click the Cwitch icon (two interlocking chevrons) in the menu bar to access its menu.
 
+## Installing
+
+Download `Cwitch-<version>.dmg` from the
+[latest release](https://github.com/danielkyu/Cwitch/releases/latest), open it,
+and drag **Cwitch** to **Applications**. Open Cwitch from Applications and its
+icon appears in the menu bar. To use the `cwitch` command, choose **Install
+Command Line Tool…** from its menu (see [Command line](#command-line)).
+
+Releases run on macOS 15 or later, on both Apple silicon and Intel Macs. To
+build Cwitch yourself instead, see [Building](#building).
+
 ## Requirements
 
 - macOS 15 (Sequoia) or later to run
@@ -46,6 +57,8 @@ Outside the app's folder:
 | `Design/AppIcon.svg` | Source artwork for the app icon. Export it with `rsvg-convert -w <px> -h <px>` to regenerate the PNGs in `AppIcon.appiconset`. |
 | `Design/MenuBarIcon.svg` | Source artwork for the menu bar icon, a single-color template. Export it with `rsvg-convert -f pdf` to regenerate `MenuBarIcon.imageset/MenuBarIcon.pdf`. |
 | `THIRD_PARTY_NOTICES.md` | Licenses of bundled open-source software. Keep it and `Credits.rtf` in sync when dependencies change. |
+| `scripts/release.sh` | Builds, signs, notarizes and packages a release DMG (see [Releasing](#releasing)). |
+| `.github/workflows/release.yml` | Runs `scripts/release.sh` and publishes a GitHub release when a version tag is pushed. |
 | `Packages/CwitchKit/` | Swift package with `CwitchIPC`: the messages and socket code shared by the app and `cwitch`. |
 
 The version number (`MARKETING_VERSION`) is set once at the project level and
@@ -217,19 +230,65 @@ Hooks are connected to pipes, not a terminal, so:
 - Some programs buffer output when not connected to a terminal (e.g. Python;
   use `python3 -u`), so prompts may appear late.
 
-## Distribution
+## Releasing
 
-1. In **Signing & Capabilities**, choose your team for both the **Cwitch** and
-   **CwitchCLI** targets (Developer ID signing requires a paid Apple Developer
-   account).
-2. **Product → Archive**, then in the Organizer choose **Distribute App →
-   Direct Distribution**. Xcode signs the app (including the embedded `cwitch`
-   tool) with your Developer ID and has Apple notarize it.
-3. Share the exported `Cwitch.app` (zipped or in a DMG). Recipients drag it to
-   `/Applications` and choose **Install Command Line Tool…** from its menu.
+Releases are built by GitHub Actions (`.github/workflows/release.yml`). Pushing
+a version tag builds a universal `Cwitch.app`, signs it (and the embedded
+`cwitch` tool) with a Developer ID certificate, has Apple notarize it, and
+publishes it as `Cwitch-<version>.dmg` in a new GitHub release:
 
-To distribute with Homebrew later, a cask can link the tool directly:
-`binary "#{appdir}/Cwitch.app/Contents/Helpers/cwitch"`.
+```sh
+git tag v1.2.0
+git push origin v1.2.0
+```
+
+The tag sets the app's version (`1.2.0`) and the workflow's run number sets
+its build number, so there's no need to change `MARKETING_VERSION` first. A tag
+with a suffix, such as `v1.2.0-beta.1`, is published as a pre-release. If a run
+fails, no release is created: fix the problem, then move the tag and push it
+again (`git tag -f v1.2.0 && git push -f origin v1.2.0`).
+
+### One-time setup
+
+Signing and notarizing need a paid Apple Developer account. Add these secrets
+in the repository's **Settings → Secrets and variables → Actions**:
+
+| Secret | Value |
+| --- | --- |
+| `DEVELOPER_ID_CERT_P12_BASE64` | Your **Developer ID Application** certificate and its private key as a base64-encoded .p12: `base64 -i DeveloperID.p12 \| pbcopy` |
+| `DEVELOPER_ID_CERT_PASSWORD` | The password you set when exporting the .p12. |
+| `NOTARY_KEY_P8_BASE64` | An App Store Connect API key, base64-encoded: `base64 -i AuthKey_XXXXXXXXXX.p8 \| pbcopy` |
+| `NOTARY_KEY_ID` | That key's ID (the `XXXXXXXXXX` in its file name). |
+| `NOTARY_ISSUER_ID` | The Issuer ID shown above the list of keys in App Store Connect. |
+
+- **Certificate:** if you don't have a Developer ID Application certificate,
+  create one in Xcode → **Settings → Accounts → Manage Certificates… → + →
+  Developer ID Application** (only the account holder can). To export it, open
+  Keychain Access, find **Developer ID Application: …** under **My
+  Certificates** (so the private key is included), and choose **Export**.
+- **API key:** in App Store Connect, go to **Users and Access → Integrations →
+  App Store Connect API → Team Keys** and generate a key with the **Developer**
+  role. The .p8 file can only be downloaded once.
+
+Delete the .p12 and .p8 files once they're saved as secrets.
+
+### Building a release locally
+
+`scripts/release.sh` runs the same steps on your Mac, using the Developer ID
+certificate in your keychain. Save notarization credentials once, then pass the
+version:
+
+```sh
+xcrun notarytool store-credentials cwitch-notary
+NOTARY_KEYCHAIN_PROFILE=cwitch-notary scripts/release.sh 1.2.0
+```
+
+The DMG and its checksum are written to `build/release/`. For a quick test,
+`SKIP_NOTARIZE=1 scripts/release.sh 1.2.0` signs without notarizing (Gatekeeper
+blocks that build on other Macs).
+
+To distribute with Homebrew later, a cask can use the release DMG and link the
+tool directly: `binary "#{appdir}/Cwitch.app/Contents/Helpers/cwitch"`.
 
 ## License
 
