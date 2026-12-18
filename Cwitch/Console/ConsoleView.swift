@@ -1,10 +1,3 @@
-//
-//  ConsoleView.swift
-//  Cwitch
-//
-//  Created by Daniel on 11/16/26.
-//
-
 import SwiftUI
 
 /// The Console window: a live transcript of script and process output, with a

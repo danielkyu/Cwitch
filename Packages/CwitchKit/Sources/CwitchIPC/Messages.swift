@@ -1,10 +1,3 @@
-//
-//  Messages.swift
-//  CwitchIPC
-//
-//  Created by Daniel on 11/16/26.
-//
-
 import Foundation
 
 /// Where the Cwitch app listens for commands from the `cwitch` tool.

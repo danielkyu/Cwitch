@@ -1,10 +1,3 @@
-//
-//  AppConfig+Environment.swift
-//  Cwitch
-//
-//  Created by Daniel on 11/16/26.
-//
-
 import Foundation
 
 extension AppConfig {

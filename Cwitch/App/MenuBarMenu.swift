@@ -1,10 +1,3 @@
-//
-//  MenuBarMenu.swift
-//  Cwitch
-//
-//  Created by Daniel on 11/9/26.
-//
-
 import AppKit
 import SwiftUI
 

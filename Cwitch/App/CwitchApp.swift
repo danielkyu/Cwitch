@@ -1,10 +1,3 @@
-//
-//  CwitchApp.swift
-//  Cwitch
-//
-//  Created by Daniel on 11/9/26.
-//
-
 import SwiftUI
 
 /// The app's entry point.

@@ -1,10 +1,3 @@
-//
-//  CwitchClient.swift
-//  CwitchIPC
-//
-//  Created by Daniel on 11/16/26.
-//
-
 import Foundation
 import Network
 

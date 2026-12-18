@@ -1,10 +1,3 @@
-//
-//  HostApp.swift
-//  CwitchCLI
-//
-//  Created by Daniel on 11/16/26.
-//
-
 import Foundation
 
 /// The Cwitch app this tool is embedded in, at `Cwitch.app/Contents/Helpers/cwitch`.

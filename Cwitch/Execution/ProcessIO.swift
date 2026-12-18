@@ -1,10 +1,3 @@
-//
-//  ProcessIO.swift
-//  Cwitch
-//
-//  Created by Daniel on 11/16/26.
-//
-
 import Foundation
 
 /// Helpers for launching shell commands and observing them, shared by

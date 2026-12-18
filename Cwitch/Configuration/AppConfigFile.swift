@@ -1,10 +1,3 @@
-//
-//  AppConfigFile.swift
-//  Cwitch
-//
-//  Created by Daniel on 11/16/26.
-//
-
 import Foundation
 
 /// Locates, creates and loads Cwitch's configuration file, `~/.cwitch/config.yaml`.

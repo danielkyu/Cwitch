@@ -1,10 +1,3 @@
-//
-//  TerminationSignals.swift
-//  Cwitch
-//
-//  Created by Daniel on 11/16/26.
-//
-
 import AppKit
 
 /// Turns termination signals into a normal Quit, so Cwitch's cleanup (stopping

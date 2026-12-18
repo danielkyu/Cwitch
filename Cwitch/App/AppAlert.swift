@@ -1,10 +1,3 @@
-//
-//  AppAlert.swift
-//  Cwitch
-//
-//  Created by Daniel on 11/16/26.
-//
-
 import AppKit
 
 /// Shows messages and errors to the user in a standard macOS alert.

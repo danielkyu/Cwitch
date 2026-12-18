@@ -1,10 +1,3 @@
-//
-//  LaunchAtLogin.swift
-//  Cwitch
-//
-//  Created by Daniel on 11/16/26.
-//
-
 import Observation
 import ServiceManagement
 

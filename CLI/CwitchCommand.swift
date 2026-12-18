@@ -1,10 +1,3 @@
-//
-//  CwitchCommand.swift
-//  CwitchCLI
-//
-//  Created by Daniel on 11/16/26.
-//
-
 import ArgumentParser
 import CwitchIPC
 import Foundation

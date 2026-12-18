@@ -1,10 +1,3 @@
-//
-//  EnvironmentSwitcher.swift
-//  Cwitch
-//
-//  Created by Daniel on 11/16/26.
-//
-
 import Foundation
 import Observation
 import OSLog

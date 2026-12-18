@@ -1,10 +1,3 @@
-//
-//  CommandLineToolInstaller.swift
-//  Cwitch
-//
-//  Created by Daniel on 11/16/26.
-//
-
 import AppKit
 
 /// Installs the `cwitch` tool by linking `/usr/local/bin/cwitch` to the copy
