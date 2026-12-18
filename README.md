@@ -82,7 +82,7 @@ environments:
         transparency: 0.3
     processes:
       - name: sql-proxy
-        command: cloud-sql-proxy --auto-iam-authn -p 4306 'project:region:instance'
+        command: cloud-sql-proxy 'project:region:instance'
     hooks:
       load:
         - ~/.cwitch/hooks/prod/load.sh
